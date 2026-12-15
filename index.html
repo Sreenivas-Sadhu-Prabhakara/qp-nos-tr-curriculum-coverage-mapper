@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'none'">
+  <title>QP-NOS / TR curriculum coverage mapper · Open MSME</title>
+  <meta name="description" content="Import your QP-NOS performance criteria or TESDA Training Regulations competencies, map every lesson and assessment item to them, and see the real coverage gaps — entirely in your browser, nothing uploaded.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="QP-NOS / TR curriculum coverage mapper · Open MSME">
+  <meta property="og:description" content="Map lessons and assessment items to imported NOS performance criteria or TR competencies and get a coverage heatmap plus a working compliance matrix.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">coverage mapper</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Skilling &amp; TVET · India &amp; Philippines</div>
+        <h1>QP-NOS / TR curriculum coverage mapper</h1>
+        <p class="lede">Import your performance criteria once, map each lesson and assessment item to them, and see exactly which criteria are covered, which are taught but never assessed, and which are still a gap — instead of re-reading a 60-page PDF.</p>
+        <div class="who">
+          <span class="pill">Curriculum heads</span>
+          <span class="pill">Skilling providers &amp; TVET centres</span>
+          <span class="pill reg">NCVET QP-NOS · TESDA Training Regulations</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="alert privacy" role="note">
+        <b>Your curriculum never leaves this browser.</b> Everything is parsed and stored on this device
+        (browser local storage). The page makes no network requests at all — its content-security policy
+        blocks them. Nothing is uploaded, and no one else can read your mapping.
+      </div>
+
+      <!-- ===== step 1 : criteria ===== -->
+      <section class="card" id="step-criteria">
+        <div class="reghead">
+          <h2>1 · Import the criteria</h2>
+          <span class="pill" id="set-stamp">nothing imported</span>
+        </div>
+        <p class="fine">This tool ships <b>no</b> criteria. A wrong performance criterion that looks official is
+          worse than an empty tool, so the criteria are yours to paste from the QP-NOS or Training
+          Regulations document you actually hold — and the set is stamped with the source and version you give.</p>
+
+        <div class="row3">
+          <div class="field">
+            <label for="scheme">Framework</label>
+            <select id="scheme">
+              <option value="QP-NOS">India — NCVET QP-NOS (performance criteria)</option>
+              <option value="TR">Philippines — TESDA Training Regulations (competencies)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="qualification">Qualification / programme <span class="hint">optional</span></label>
+            <div class="inp"><input type="text" id="qualification" placeholder="as written on your document"></div>
+          </div>
+          <div class="field">
+            <label for="version">Source version / edition <span class="hint">required</span></label>
+            <div class="inp"><input type="text" id="version" placeholder="e.g. v3.0, 2024 edition"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="source">Source document <span class="hint">required — exactly as you would cite it</span></label>
+          <div class="inp"><input type="text" id="source" placeholder="e.g. the QP reference and title, or the TR title, as printed on the document"></div>
+        </div>
+
+        <div class="field">
+          <label for="criteria-text">Criteria rows</label>
+          <textarea id="criteria-text" rows="7" spellcheck="false" placeholder="UNIT CODE | UNIT TITLE | CRITERION CODE | CRITERION TEXT"></textarea>
+        </div>
+        <details class="assumptions">
+          <summary>Paste format</summary>
+          <p>One row per performance criterion. Four columns, in this order, separated by
+            <code>|</code>, a tab, or a comma:</p>
+          <pre><code>unit code | unit title | criterion code | criterion text | element (optional)</code></pre>
+          <p>Tabs mean you can copy straight out of a spreadsheet. A field containing the delimiter or a
+            line break must be wrapped in double quotes, CSV-style. A header row starting
+            <code>Unit code</code> is skipped. Every row is validated before anything is imported: if any
+            row is bad, <b>nothing</b> is imported and each problem is listed with its line number.</p>
+          <p>A criterion is identified by <code>unit code + criterion code</code>. That is what your mappings
+            point at, so a mapping survives a re-import exactly when its criterion code survives.</p>
+        </details>
+
+        <div id="criteria-errors" class="errors" role="alert"></div>
+        <div id="import-preview"></div>
+        <div class="btnrow">
+          <button class="btn primary" id="btn-import" type="button">Validate &amp; import</button>
+          <button class="btn ghost" id="btn-sample" type="button">Fill with a 3-row shape example</button>
+        </div>
+      </section>
+
+      <!-- ===== step 2 : items ===== -->
+      <section class="card" id="step-items">
+        <div class="reghead">
+          <h2>2 · Add your lessons and assessment items</h2>
+          <span class="pill" id="item-stamp">0 items</span>
+        </div>
+        <div class="field">
+          <label for="items-text">Curriculum rows</label>
+          <textarea id="items-text" rows="5" spellcheck="false" placeholder="lesson | L1 | Lesson title&#10;assessment | A1 | Assessment item title"></textarea>
+        </div>
+        <details class="assumptions">
+          <summary>Paste format</summary>
+          <p>Three columns: <code>kind | code | title</code>. <code>kind</code> is <code>lesson</code> (also
+            accepted: session, module, content) or <code>assessment</code> (also: item, question, task).
+            A lesson and an assessment item may share a code. Pasting again <b>adds</b> to the list; codes
+            already present are reported as duplicates rather than silently merged.</p>
+        </details>
+        <div id="items-errors" class="errors" role="alert"></div>
+        <div class="btnrow">
+          <button class="btn primary" id="btn-items" type="button">Validate &amp; add</button>
+          <button class="btn ghost" id="btn-clear-items" type="button">Remove all items</button>
+        </div>
+        <div class="tablewrap"><table class="breakdown reg" id="items-table"></table></div>
+      </section>
+
+      <!-- ===== step 3 : mapping ===== -->
+      <section class="card" id="step-map">
+        <h2>3 · Map an item to criteria</h2>
+        <div class="row2">
+          <div class="field">
+            <label for="map-item">Lesson or assessment item</label>
+            <select id="map-item"></select>
+          </div>
+          <div class="field">
+            <label for="map-filter">Filter criteria</label>
+            <div class="inp"><input type="text" id="map-filter" placeholder="unit code, criterion code or wording"></div>
+          </div>
+        </div>
+        <p class="fine">Tick a criterion to map it. A new mapping starts <b>provisional</b>; mark it
+          <b>confirmed</b> once a curriculum head has read the criterion against the content. A criterion
+          only counts as covered when it has at least one confirmed lesson <em>and</em> one confirmed
+          assessment item.</p>
+        <div id="map-list" class="maplist"></div>
+      </section>
+
+      <!-- ===== coverage ===== -->
+      <section class="card" id="step-coverage">
+        <div class="reghead">
+          <h2>Coverage</h2>
+          <div class="btnrow tight noprint">
+            <button class="btn ghost small" id="btn-csv" type="button">Download matrix (CSV)</button>
+            <button class="btn ghost small" id="btn-print" type="button">Print / Save PDF</button>
+          </div>
+        </div>
+        <div id="coverage-banner"></div>
+        <div id="coverage-tiles"></div>
+        <div id="problems"></div>
+        <div id="units"></div>
+      </section>
+
+      <!-- ===== matrix ===== -->
+      <section class="card" id="step-matrix">
+        <h2>Affiliation compliance matrix</h2>
+        <div class="alert layout" role="note">
+          <b>Working layout — not a prescribed form.</b>
+          <span id="layout-disclaimer"></span>
+        </div>
+        <div class="field">
+          <label for="matrix-filter">Show</label>
+          <select id="matrix-filter">
+            <option value="all">All criteria</option>
+            <option value="problem">Everything that is not covered</option>
+            <option value="uncovered">Gaps only</option>
+            <option value="lesson-only">Taught, not assessed</option>
+            <option value="assessment-only">Assessed, not taught</option>
+            <option value="unverified">Unverified / needs re-check</option>
+            <option value="covered">Covered only</option>
+          </select>
+        </div>
+        <div class="tablewrap"><table class="breakdown reg matrix" id="matrix-table"></table></div>
+      </section>
+
+      <!-- ===== project file ===== -->
+      <section class="card noprint">
+        <h2>This project</h2>
+        <p class="fine">Your criteria set, items and mappings are saved in <b>this browser on this
+          device</b> and nowhere else. They are not synced: another computer, another browser, or a
+          cleared cache will not have them. Download the project file to move or back up the work.</p>
+        <div class="btnrow">
+          <button class="btn ghost" id="btn-export" type="button">Download project file (JSON)</button>
+          <label class="btn ghost filebtn">Load project file<input type="file" id="file-import" accept=".json,application/json"></label>
+          <span class="sp"></span>
+          <button class="btn ghost danger" id="btn-reset" type="button">Erase everything</button>
+        </div>
+        <div id="project-msg" class="errors"></div>
+      </section>
+
+      <section class="prose">
+        <h2>How the verdicts are decided</h2>
+        <p>A criterion's status is not a score. It is one of five states, and every one of them names the
+          evidence it rests on — which lessons and which assessment items are mapped to that criterion,
+          and whether each mapping has been confirmed by a human.</p>
+        <table class="breakdown">
+          <tbody>
+            <tr><td><span class="badge st-uncovered">Gap</span></td><td>No lesson and no assessment item is mapped to it.</td></tr>
+            <tr><td><span class="badge st-assessment-only">Assessed, not taught</span></td><td>An assessment item tests it, but no lesson delivers it.</td></tr>
+            <tr><td><span class="badge st-lesson-only">Taught, not assessed</span></td><td>A lesson delivers it, but nothing assesses whether the candidate can do it.</td></tr>
+            <tr><td><span class="badge st-unverified">Unverified</span></td><td>Both sides are mapped, but the mappings are still provisional — or the criterion was reworded in a later import, so the judgement was made against the old text.</td></tr>
+            <tr><td><span class="badge st-covered">Covered</span></td><td>At least one <b>confirmed</b> lesson and one <b>confirmed</b> assessment item map to it.</td></tr>
+          </tbody>
+        </table>
+
+        <h2>What happens when the QP or TR is updated</h2>
+        <p>This is the case that makes the difference between a useful tool and one that quietly reports
+          last year's compliance. When you re-import an updated document, the tool compares it against the
+          set you already had and tells you, before it commits anything, how many criteria were added,
+          removed and reworded, and exactly which of your mappings are affected.</p>
+        <p>No mapping is ever deleted by an import. A mapping whose criterion is gone from the new
+          document becomes an <b>orphaned mapping</b> and is listed until you deal with it. A criterion
+          that is new appears as a <b>gap</b>. A criterion whose wording changed keeps its mappings but
+          <b>loses its covered status</b> until someone re-reads it and marks it re-checked.</p>
+
+        <details class="assumptions">
+          <summary>Scope, assumptions and what this tool does not do</summary>
+          <p><b>It does not make anyone compliant, affiliated or registered.</b> It shows you what your own
+            mapping says about your own imported criteria. The awarding body decides.</p>
+          <p><b>The criteria are yours.</b> Nothing is seeded. No qualification pack, no NOS, no
+            Training Regulation and no criterion wording is built into this tool, because an
+            authoritative-looking wrong criterion is more dangerous than a blank page.</p>
+          <p><b>The compliance matrix layout is this tool's own.</b> It is a reasonable working layout for
+            showing criterion-by-criterion coverage with its evidence. It is not a reproduction of a
+            prescribed NCVET or TESDA form, and no claim is made that any awarding body accepts this
+            layout. Check it against the current requirement for your scheme before you submit.</p>
+          <p><b>"Covered" means mapped and confirmed, nothing more.</b> The tool cannot read your lesson
+            plan and judge whether it genuinely delivers a criterion. It records the judgement a human
+            made, keeps the evidence next to it, and refuses to show a provisional judgement as a
+            confirmed one.</p>
+          <p><b>Percentages are display sugar.</b> A unit reads 100% only when <em>every</em> criterion in
+            it is covered; 999 covered out of 1000 reads 99%, never a rounded 100%.</p>
+          <p><b>Storage is one browser on one device.</b> There is no account and no server, so there is
+            nothing to sync. Use the project file to move the work.</p>
+        </details>
+
+        <h2>Related Open MSME tools</h2>
+        <ul>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/tesda-utpras-program-registration/">TESDA UTPRAS programme registration</a> — assembling the programme-registration pack itself.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/tvet-competency-based-assessment/">TVET competency-based assessment recording</a> — recording what each candidate was actually assessed on.</li>
+        </ul>
+        <p class="fine">This mapper covers the middle step: whether the content and the assessment items
+          between them reach every criterion. It does not register a programme and it does not record a
+          candidate's result.</p>
+
+        <div class="note">Check every figure, column and criterion against your current QP-NOS document or
+          Training Regulation before relying on it for an affiliation submission.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/coverage.js"></script>
+  <script src="assets/matrix-layout.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
